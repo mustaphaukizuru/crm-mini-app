@@ -54,7 +54,7 @@ export default function Dashboard() {
         <ChartBox title="Contacts by Status">
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={contactData} dataKey="value" nameKey="name" outerRadius={80} label>
+              <Pie data={contactData} dataKey="value" nameKey="name" outerRadius={62} label>
                 {contactData.map((e, i) => <Cell key={i} fill={e.fill} />)}
               </Pie>
               <Legend /><Tooltip />
@@ -79,7 +79,7 @@ export default function Dashboard() {
               <Pie data={[
                 { name: 'Outbound', value: stats.emails.outbound, fill: '#e3a008' },
                 { name: 'Inbound',  value: stats.emails.inbound,  fill: '#3182ce' },
-              ]} dataKey="value" nameKey="name" outerRadius={80} label>
+              ]} dataKey="value" nameKey="name" outerRadius={62} label>
                 <Cell fill="#e3a008" /><Cell fill="#3182ce" />
               </Pie>
               <Legend /><Tooltip />

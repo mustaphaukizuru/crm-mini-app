@@ -1,13 +1,26 @@
 # CRM Mini App
 
-A full-stack Customer Relationship Management app built with **Django REST Framework** and **React**.
-Built to demonstrate CRM and digital strategy skills from my experience at **Blueflame Ltd.** (Kigali, Rwanda), where I led a sales team to achieve **25% revenue growth** through digital campaigns.
+I built this small CRM to keep contacts, deals and emails in one place. It uses **Django REST Framework** and **React**, and every record sits behind a login.
 
-🔗 **Live Demo**: [Add your Render URL here after deploying]
+**[Try the live demo](https://mustaphaukizuru.github.io/crm-mini-app/)** with invented data. No sign-up needed.
+
+![Dashboard with pipeline value, deals and email activity](docs/screenshots/dashboard.png)
+
+| Contacts | Deals |
+|---|---|
+| ![Contact list with search and status filter](docs/screenshots/contacts.png) | ![Deals by stage](docs/screenshots/deals.png) |
+
+*The people, companies and figures in these screenshots are invented. `seed_demo` creates them.*
 
 ---
 
 ## Features
+
+### Access
+- Every endpoint needs a signed-in user, and a test checks each one
+- Login attempts are limited to 10 a minute per address
+- Signing out revokes the token on the server
+- In production the app needs its own `SECRET_KEY`, or it will not start
 
 ### Contacts
 - Add, edit, delete contacts with full profile (name, email, phone, company, position)
@@ -40,7 +53,7 @@ Built to demonstrate CRM and digital strategy skills from my experience at **Blu
 
 | Layer     | Technology |
 |-----------|-----------|
-| Backend   | Python 3.11, Django 4.2, Django REST Framework |
+| Backend   | Python 3.13, Django 5.2, Django REST Framework |
 | Frontend  | React 18, Recharts, React Router, Axios |
 | Database  | SQLite (local) / PostgreSQL (production) |
 | Deployment| Render.com (free tier) |
@@ -51,6 +64,9 @@ Built to demonstrate CRM and digital strategy skills from my experience at **Blu
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| POST | `/api/auth/login/` | Exchange username and password for a token |
+| POST | `/api/auth/logout/` | Revoke the token |
+| GET | `/api/auth/me/` | The signed-in user |
 | GET/POST | `/api/contacts/` | List / create contacts |
 | GET/PATCH/DELETE | `/api/contacts/{id}/` | Get / update / delete contact |
 | GET/POST | `/api/deals/` | List / create deals |
@@ -76,8 +92,9 @@ python -m venv venv
 source venv/bin/activate   # Mac/Linux
 venv\Scripts\activate      # Windows
 pip install -r requirements.txt
-python manage.py makemigrations crm
+cp .env.example .env        # DEBUG=true for local use
 python manage.py migrate
+python manage.py seed_demo  # optional demo data
 python manage.py createsuperuser
 python manage.py runserver
 
@@ -93,13 +110,37 @@ Admin: http://127.0.0.1:8000/admin
 
 ---
 
+## The live demo
+
+The [live demo](https://mustaphaukizuru.github.io/crm-mini-app/) is the real interface with a small in-browser stand-in for the API ([`demo.js`](frontend/src/demo.js)). It needs no server, uses invented data and resets on reload. To rebuild it:
+
+```bash
+cd frontend
+REACT_APP_DEMO=true PUBLIC_URL=/crm-mini-app npm run build
+```
+
+It is served from the `gh-pages` branch.
+
+---
+
+## Tests
+
+```bash
+cd backend
+python manage.py test
+```
+
+10 tests cover access control, login limits, contacts, filters and the dashboard totals.
+
+---
+
 ## Deployment on Render
 
 ### Backend (Web Service)
 - Root directory: `backend`
 - Build: `pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput`
 - Start: `gunicorn core.wsgi`
-- Env vars: `SECRET_KEY`, `DEBUG=false`
+- Env vars: `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS` (your API host), `CORS_ALLOWED_ORIGINS` (your site address, with `https://`)
 
 ### Frontend (Static Site)
 - Root directory: `frontend`
@@ -131,8 +172,5 @@ crm-mini-app/
 
 ## Author
 
-**Ukizuru Mustapha** — IT Manager & Full-Stack Developer | Google Certified Educator L2
-
-- Website: [mustaphaukizuru.com](https://mustaphaukizuru.com)
-- LinkedIn: [linkedin.com/in/mustaphaukizuru](https://linkedin.com/in/mustaphaukizuru)
-- GitHub: [github.com/mustaphaukizuru](https://github.com/mustaphaukizuru)
+Built by **Mustapha Ukizuru**, technology consultant and fractional CTO.
+[Website](https://mustaphaukizuru.com) · [LinkedIn](https://linkedin.com/in/mustaphaukizuru) · [Book a 15-minute call](https://mustaphaukizuru.com/book)
