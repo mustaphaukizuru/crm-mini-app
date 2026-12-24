@@ -1,0 +1,10 @@
+{
+  "files": {
+    "main.js": "/crm-mini-app/static/js/main.11263c14.js",
+    "index.html": "/crm-mini-app/index.html",
+    "main.11263c14.js.map": "/crm-mini-app/static/js/main.11263c14.js.map"
+  },
+  "entrypoints": [
+    "static/js/main.11263c14.js"
+  ]
+}
