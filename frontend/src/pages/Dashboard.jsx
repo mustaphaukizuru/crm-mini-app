@@ -33,7 +33,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="head"><div><h1>Who to call today</h1><p className="muted">{next.length} deals have a closing date coming up.</p></div><Link className="btn" style={{ textDecoration: 'none' }} to="/deals">Open the board</Link></div>
+      <div className="head"><div><h1>Who to call today</h1><p className="muted">{next.length === 1 ? '1 deal has' : `${next.length} deals have`} a closing date coming up.</p></div><Link className="btn" style={{ textDecoration: 'none' }} to="/deals">Open the board</Link></div>
       <div className="kpis">
         <div className="card kpi lead"><p>Open pipeline</p><strong>{money(sum(open))}</strong><p>{open.length} deals</p></div>
         <div className="card kpi"><p>Won</p><strong>{money(sum(won))}</strong><p>{won.length} deals</p></div>

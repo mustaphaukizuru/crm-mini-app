@@ -14,11 +14,6 @@ A small CRM that keeps the person behind each sale in view. "Cercana" is Spanish
 
 *Cercana is a sample brand that I designed for this project. The people, companies and figures are invented.*
 
----|---|
-| ![Contact list with search and status filter](docs/screenshots/contacts.png) | ![Deals by stage](docs/screenshots/deals.png) |
-
-*The people, companies and figures in these screenshots are invented. `seed_demo` creates them.*
-
 ---
 
 ## Features
