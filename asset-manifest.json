@@ -1,10 +1,14 @@
 {
   "files": {
-    "main.js": "/crm-mini-app/static/js/main.0154b146.js",
+    "main.css": "/crm-mini-app/static/css/main.f0ae7381.css",
+    "main.js": "/crm-mini-app/static/js/main.6c967493.js",
+    "static/media/Onest.woff2": "/crm-mini-app/static/media/Onest.61e67dc12923318022ca.woff2",
     "index.html": "/crm-mini-app/index.html",
-    "main.0154b146.js.map": "/crm-mini-app/static/js/main.0154b146.js.map"
+    "main.f0ae7381.css.map": "/crm-mini-app/static/css/main.f0ae7381.css.map",
+    "main.6c967493.js.map": "/crm-mini-app/static/js/main.6c967493.js.map"
   },
   "entrypoints": [
-    "static/js/main.0154b146.js"
+    "static/css/main.f0ae7381.css",
+    "static/js/main.6c967493.js"
   ]
 }
