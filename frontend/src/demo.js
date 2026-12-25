@@ -4,36 +4,43 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString();
 const date = (n) => day(n).slice(0, 10);
 
 const contacts = [
-  ['Elena', 'Vargas', 'Northwind Clinics', 'Operations Lead', 'customer'],
-  ['Tomás', 'Herrera', 'Herrera Logistics', 'Founder', 'customer'],
-  ['Grace', 'Mwangi', 'Lakeside Schools', 'Principal', 'prospect'],
-  ['Daniel', 'Okoro', 'Brightpath Training', 'Director', 'prospect'],
-  ['Sofía', 'Luna', 'Luna Interiors', 'Owner', 'lead'],
-  ['Kenji', 'Mori', 'Mori Components', 'Purchasing', 'lead'],
-].map(([first_name, last_name, company, position, status], i) => ({
-  id: i + 1, first_name, last_name, company, position, status,
-  email: `contact${i + 1}@demo.example`, phone: '', notes: '', created_at: day(i - 6),
+  ['Elena', 'Vargas', 'Northwind Clinics', 'Operations Lead', 'customer', 'Prefers calls before 10:00.'],
+  ['Tomás', 'Herrera', 'Herrera Logistics', 'Founder', 'customer', 'Has 14 trucks and wants to grow to 20.'],
+  ['Grace', 'Mwangi', 'Lakeside Schools', 'Principal', 'prospect', 'The board meets on the first Monday.'],
+  ['Daniel', 'Okoro', 'Brightpath Training', 'Director', 'prospect', ''],
+  ['Sofía', 'Luna', 'Luna Interiors', 'Owner', 'lead', 'Met at the design fair.'],
+  ['Kenji', 'Mori', 'Mori Components', 'Purchasing', 'lead', ''],
+  ['Amelia', 'Stone', 'Stone and Finch', 'Partner', 'customer', 'Pays within a week.'],
+  ['Yusuf', 'Demir', 'Demir Textiles', 'Sales Manager', 'inactive', 'Asked to be contacted next year.'],
+  ['Lucía', 'Campos', 'Campos Bakery', 'Owner', 'customer', 'Two shops, a third one is planned.'],
+  ['Omar', 'Haddad', 'Haddad Dental', 'Administrator', 'lead', ''],
+].map(([first_name, last_name, company, position, status, notes], i) => ({
+  id: i + 1, first_name, last_name, company, position, status, notes,
+  email: `contact${i + 1}@demo.example`, phone: '', created_at: day(i - 10),
 }));
 
 const deals = [
-  [1, 'Patient booking portal', 18500, 'closed_won', -20],
-  [2, 'Fleet tracking dashboard', 12400, 'closed_won', -8],
-  [3, 'Enrollment system', 22000, 'negotiation', 14],
-  [4, 'Course platform', 9800, 'proposal', 21],
-  [5, 'Online catalog', 4200, 'prospecting', 40],
-  [6, 'Inventory sync', 6700, 'closed_lost', -35],
+  [3, 'Enrollment system', 22000, 'negotiation', 6], [4, 'Course platform', 9800, 'proposal', 12],
+  [1, 'Clinic reminders', 6400, 'negotiation', 17], [5, 'Online catalog', 4200, 'prospecting', 25],
+  [10, 'Dental booking page', 5200, 'proposal', 31], [6, 'Supplier portal', 15300, 'prospecting', 44],
+  [2, 'Driver app', 13600, 'prospecting', 58],
+  [1, 'Patient booking portal', 18500, 'closed_won', -12], [9, 'Order page for two shops', 7200, 'closed_won', -38],
+  [2, 'Fleet tracking dashboard', 12400, 'closed_won', -66], [7, 'Client area', 9600, 'closed_won', -74],
+  [1, 'Website renewal', 5400, 'closed_won', -101], [7, 'Document archive', 8100, 'closed_won', -134],
+  [8, 'Inventory sync', 6700, 'closed_lost', -35], [6, 'Warehouse labels', 3900, 'closed_lost', -80],
 ].map(([contact, title, value, stage, days], i) => ({
-  id: i + 1, contact, title, value, stage, notes: '', close_date: date(days), created_at: day(i - 6),
+  id: i + 1, contact, title, value, stage, notes: '', close_date: date(days), created_at: day(i - 60),
 }));
 
 const emaillogs = [
-  [1, 'outbound', 'Launch checklist', 'The portal is ready for your team to review.'],
-  [1, 'inbound', 'Re: Launch checklist', 'Looks good. We can go live on Monday.'],
-  [3, 'outbound', 'Enrollment system proposal', 'Attached is the scope we discussed.'],
-  [3, 'inbound', 'Re: Enrollment system proposal', 'Could we split this into two phases?'],
-].map(([contact, direction, subject, body], i) => ({
-  id: i + 1, contact, direction, subject, body, sent_at: day(i - 4),
-}));
+  [3, 'inbound', 'Re: Enrollment system proposal', 'Hello,\n\nThe board liked the plan. Could we split it into two phases, with admissions first?\n\nGrace', 0],
+  [1, 'inbound', 'Reminders by WhatsApp', 'Good morning,\n\nPatients keep asking for reminders by WhatsApp. Can that be part of the next stage?\n\nElena', -1],
+  [4, 'outbound', 'Course platform estimate', 'Hello Daniel,\n\nHere is the estimate with both options. The second one includes certificates.\n\nI can explain it on a call this week.', -2],
+  [10, 'outbound', 'Three questions about the booking page', 'Hello Omar,\n\nBefore I send the price: how many dentists work with you, which days do you open, and do patients pay online?', -3],
+  [3, 'outbound', 'Enrollment system proposal', 'Hello Grace,\n\nAttached is the scope we discussed, with dates and the price for each part.', -4],
+  [9, 'inbound', 'The new shop', 'Hi,\n\nWe signed the lease for the third shop. We will need it on the order page by March.\n\nLucía', -6],
+  [2, 'outbound', 'Notes from our call', 'Hello Tomás,\n\nThese are the three screens we agreed on for the driver app.', -9],
+].map(([contact, direction, subject, body, days], i) => ({ id: i + 1, contact, direction, subject, body, sent_at: day(days) }));
 
 const db = { contacts, deals, emaillogs };
 let nextId = 100;

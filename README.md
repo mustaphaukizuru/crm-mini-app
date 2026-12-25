@@ -1,13 +1,20 @@
-# CRM Mini App
+# Cercana
 
-I built this small CRM to keep contacts, deals and emails in one place. It uses **Django REST Framework** and **React**, and every record sits behind a login.
+![Cercana logo](frontend/public/icon.svg)
+
+A small CRM that keeps the person behind each sale in view. "Cercana" is Spanish for close. It uses **Django REST Framework** and **React**, and every record sits behind a login.
 
 **[Try the live demo](https://mustaphaukizuru.github.io/crm-mini-app/)** with invented data. No sign-up needed.
 
-![Dashboard with pipeline value, deals and email activity](docs/screenshots/dashboard.png)
+![Today: pipeline, sales by month and the next deals to close](docs/screenshots/home.png)
 
-| Contacts | Deals |
+| Deal board | Contact profile |
 |---|---|
+| ![Deals in five stages](docs/screenshots/deals.png) | ![A contact with their deals and conversations](docs/screenshots/profile.png) |
+
+*Cercana is a sample brand that I designed for this project. The people, companies and figures are invented.*
+
+---|---|
 | ![Contact list with search and status filter](docs/screenshots/contacts.png) | ![Deals by stage](docs/screenshots/deals.png) |
 
 *The people, companies and figures in these screenshots are invented. `seed_demo` creates them.*
@@ -22,30 +29,20 @@ I built this small CRM to keep contacts, deals and emails in one place. It uses 
 - Signing out revokes the token on the server
 - In production the app needs its own `SECRET_KEY`, or it will not start
 
+### Today
+- Open pipeline, sales won, win rate and average deal
+- Sales by month, open value by stage and the next deals to close
+
 ### Contacts
-- Add, edit, delete contacts with full profile (name, email, phone, company, position)
-- Status tracking: Lead → Prospect → Customer → Inactive
-- Search by name, email, or company
-- Filter by status
-- Automatic deal count and total deal value per contact
+- Search by name, company or email, and filter by status
+- A profile with each person's deals and conversations
 
 ### Deals
-- Full sales pipeline: Prospecting → Proposal → Negotiation → Closed Won / Lost
-- Deal value tracking with live pipeline total
-- Link deals to contacts
-- Filter by stage
-- Expected close date tracking
+- A board with five stages. Change the stage and the deal moves
+- Value, contact and closing date on every card
 
-### Email Log
-- Log inbound and outbound emails per contact
-- Expandable email body view
-- Filter by direction or contact
-- Full email history timeline
-
-### Dashboard
-- Live stats: total contacts, pipeline value, deals won, revenue
-- Charts: contact status breakdown, deal status, email activity
-- Built with Recharts
+### Conversations
+- Sent and received emails in one place, linked to a contact
 
 ---
 

@@ -1,120 +1,77 @@
-import React, { useEffect, useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-         FunnelChart, Funnel, LabelList, PieChart, Pie, Cell, Legend } from 'recharts';
-import { getStats } from '../api';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import useData from '../useData';
+import { Avatar, Pill, STAGES, day, isOpen, money } from '../ui';
 
-const STAGE_COLORS = {
-  prospecting: '#3182ce',
-  proposal:    '#805ad5',
-  negotiation: '#e3a008',
-  closed_won:  '#38a169',
-  closed_lost: '#e53e3e',
-};
+const sum = (rows) => rows.reduce((t, d) => t + Number(d.value || 0), 0);
+const MIX = [['lead', 'Leads', '#f2643d'], ['prospect', 'Prospects', '#e5a93b'], ['customer', 'Customers', '#14575e'], ['inactive', 'Inactive', '#b4c2c3']];
+
+function wonByMonth(deals) {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return { month: d.toLocaleDateString('en-US', { month: 'short' }), value: sum(deals.filter((x) => x.stage === 'closed_won' && x.close_date?.startsWith(key))) };
+  });
+}
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
-  const [error, setError] = useState(null);
+  const { data, error } = useData();
+  if (error) return <p className="error">The server did not answer. Check that the API is running, then reload.</p>;
+  if (!data) return <p className="muted">Loading your pipeline…</p>;
 
-  useEffect(() => {
-    getStats()
-      .then(r => setStats(r.data))
-      .catch(() => setError('Could not connect to backend. Is it running?'));
-  }, []);
-
-  if (error)  return <p style={{ color: '#e53e3e' }}>{error}</p>;
-  if (!stats) return <p style={{ color: '#718096' }}>Loading...</p>;
-
-  const contactData = [
-    { name: 'Leads',     value: stats.contacts.leads,     fill: '#3182ce' },
-    { name: 'Prospects', value: stats.contacts.prospects,  fill: '#805ad5' },
-    { name: 'Customers', value: stats.contacts.customers,  fill: '#38a169' },
-  ];
-  const dealData = [
-    { name: 'Open',     value: stats.deals.open, fill: '#3182ce' },
-    { name: 'Won',      value: stats.deals.won,  fill: '#38a169' },
-    { name: 'Lost',     value: stats.deals.lost, fill: '#e53e3e' },
-  ];
+  const { contacts, deals, emails } = data;
+  const open = deals.filter(isOpen);
+  const won = deals.filter((d) => d.stage === 'closed_won');
+  const lost = deals.filter((d) => d.stage === 'closed_lost');
+  const rate = won.length + lost.length ? Math.round((won.length / (won.length + lost.length)) * 100) : 0;
+  const next = open.filter((d) => d.close_date).sort((a, b) => a.close_date.localeCompare(b.close_date)).slice(0, 5);
+  const stages = STAGES.slice(0, 3).map((s) => ({ ...s, rows: open.filter((d) => d.stage === s.key) }));
+  const top = Math.max(1, ...stages.map((s) => sum(s.rows)));
+  const mix = MIX.map(([key, name, color]) => ({ name, color, value: contacts.filter((c) => c.status === key).length })).filter((m) => m.value);
 
   return (
-    <div>
-      <h1 style={s.title}>CRM Dashboard</h1>
-
-      {/* Stat cards */}
-      <div style={s.grid}>
-        <StatCard label="Total Contacts"   value={stats.contacts.total}                        color="#3182ce" />
-        <StatCard label="Pipeline Value"   value={`$${Number(stats.deals.pipeline_value).toLocaleString()}`} color="#805ad5" />
-        <StatCard label="Deals Won"        value={stats.deals.won}                             color="#38a169" />
-        <StatCard label="Revenue Won"      value={`$${Number(stats.deals.won_value).toLocaleString()}`}      color="#38a169" />
-        <StatCard label="Emails Sent"      value={stats.emails.outbound}                       color="#e3a008" />
-        <StatCard label="Emails Received"  value={stats.emails.inbound}                        color="#718096" />
+    <>
+      <div className="head"><div><h1>Who to call today</h1><p className="muted">{next.length} deals have a closing date coming up.</p></div><Link className="btn" style={{ textDecoration: 'none' }} to="/deals">Open the board</Link></div>
+      <div className="kpis">
+        <div className="card kpi lead"><p>Open pipeline</p><strong>{money(sum(open))}</strong><p>{open.length} deals</p></div>
+        <div className="card kpi"><p>Won</p><strong>{money(sum(won))}</strong><p>{won.length} deals</p></div>
+        <div className="card kpi"><p>Win rate</p><strong>{rate}%</strong><p>of closed deals</p></div>
+        <div className="card kpi"><p>Average won deal</p><strong>{money(won.length ? sum(won) / won.length : 0)}</strong><p>{contacts.length} contacts</p></div>
       </div>
-
-      {/* Charts */}
-      <div style={s.charts}>
-        <ChartBox title="Contacts by Status">
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={contactData} dataKey="value" nameKey="name" outerRadius={62} label>
-                {contactData.map((e, i) => <Cell key={i} fill={e.fill} />)}
-              </Pie>
-              <Legend /><Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartBox>
-        <ChartBox title="Deal Status">
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={dealData} barSize={48}>
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-              <Tooltip />
-              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                {dealData.map((e, i) => <Cell key={i} fill={e.fill} />)}
-              </Bar>
+      <div className="grid">
+        <section className="card c7">
+          <header><h2>Won each month</h2><p>Last 6 months, USD</p></header>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={wonByMonth(deals)} margin={{ left: 0, right: 0, top: 6, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="#e1eaea" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#4b6063', fontSize: 14 }} />
+              <YAxis width={46} axisLine={false} tickLine={false} tick={{ fill: '#4b6063', fontSize: 14 }} tickFormatter={(v) => (v ? `${v / 1000}k` : '0')} />
+              <Tooltip cursor={{ fill: '#e4f0f0' }} formatter={(v) => [money(v), 'Won']} /><Bar dataKey="value" fill="#14575e" radius={[6, 6, 0, 0]} maxBarSize={54} />
             </BarChart>
           </ResponsiveContainer>
-        </ChartBox>
-        <ChartBox title="Email Activity">
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={[
-                { name: 'Outbound', value: stats.emails.outbound, fill: '#e3a008' },
-                { name: 'Inbound',  value: stats.emails.inbound,  fill: '#3182ce' },
-              ]} dataKey="value" nameKey="name" outerRadius={62} label>
-                <Cell fill="#e3a008" /><Cell fill="#3182ce" />
-              </Pie>
-              <Legend /><Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartBox>
+        </section>
+        <section className="card c5">
+          <header><h2>Where the money is</h2></header>
+          <div className="funnel">{stages.map((s) => <div key={s.key}><span>{s.label} <span className="muted">({s.rows.length})</span></span><strong>{money(sum(s.rows))}</strong><i style={{ '--w': `${(sum(s.rows) / top) * 100}%`, '--c': s.color }} /></div>)}</div>
+        </section>
+        <section className="card c7">
+          <header><h2>Closing soon</h2></header>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Deal</th><th className="opt">Stage</th><th>Date</th><th className="num">Value</th></tr></thead>
+            <tbody>{next.map((d) => <tr key={d.id}><td><div className="who"><Avatar name={d.contact_name || d.title} /><div><strong>{d.title}</strong><small>{d.contact_name || 'No contact'}</small></div></div></td><td className="opt">{STAGES.find((s) => s.key === d.stage).label}</td><td>{day(d.close_date)}</td><td className="num">{money(d.value)}</td></tr>)}</tbody>
+          </table></div>
+        </section>
+        <section className="card c5">
+          <header><h2>Your contacts</h2></header>
+          <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', alignItems: 'center', gap: 18 }}>
+            <PieChart width={150} height={150}><Pie data={mix} dataKey="value" innerRadius={48} outerRadius={73} paddingAngle={3} stroke="none">{mix.map((m) => <Cell key={m.name} fill={m.color} />)}</Pie></PieChart>
+            <ul>{mix.map((m) => <li key={m.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}><span style={{ width: 12, height: 12, borderRadius: 4, background: m.color }} />{m.name}<strong style={{ marginLeft: 'auto' }}>{m.value}</strong></li>)}</ul>
+          </div>
+          <header style={{ marginTop: 26, marginBottom: 14 }}><h2>Latest conversations</h2><Link to="/emails">See all</Link></header>
+          <ul className="talk">{emails.slice(0, 3).map((e) => <li key={e.id}><Avatar name={e.contact_name || '?'} /><div><strong>{e.contact_name || 'No contact'}</strong> <Pill kind={e.direction} /><p>{e.subject}</p></div></li>)}</ul>
+        </section>
       </div>
-    </div>
+    </>
   );
 }
-
-function StatCard({ label, value, color }) {
-  return (
-    <div style={{ ...s.card, borderLeft: `4px solid ${color}` }}>
-      <div style={s.cardLabel}>{label}</div>
-      <div style={{ ...s.cardValue, color }}>{value}</div>
-    </div>
-  );
-}
-function ChartBox({ title, children }) {
-  return (
-    <div style={s.chartBox}>
-      <h3 style={s.chartTitle}>{title}</h3>
-      {children}
-    </div>
-  );
-}
-
-const s = {
-  title:     { fontSize: 22, fontWeight: 600, marginBottom: 20, color: '#1a202c' },
-  grid:      { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 12, marginBottom: 24 },
-  card:      { background: '#f7fafc', borderRadius: 8, padding: '16px 20px', border: '1px solid #e2e8f0' },
-  cardLabel: { fontSize: 12, color: '#718096', marginBottom: 6, fontWeight: 500 },
-  cardValue: { fontSize: 28, fontWeight: 700 },
-  charts:    { display: 'flex', gap: 16, flexWrap: 'wrap' },
-  chartBox:  { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '16px 20px', flex: 1, minWidth: 260 },
-  chartTitle:{ fontSize: 15, fontWeight: 600, marginBottom: 12, color: '#2d3748' },
-};
