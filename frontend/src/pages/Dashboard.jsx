@@ -64,9 +64,9 @@ export default function Dashboard() {
         </section>
         <section className="card c5">
           <header><h2>Your contacts</h2></header>
-          <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', alignItems: 'center', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '150px minmax(0, 1fr)', alignItems: 'center', gap: 18 }}>
             <PieChart width={150} height={150}><Pie data={mix} dataKey="value" innerRadius={48} outerRadius={73} paddingAngle={3} stroke="none">{mix.map((m) => <Cell key={m.name} fill={m.color} />)}</Pie></PieChart>
-            <ul>{mix.map((m) => <li key={m.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}><span style={{ width: 12, height: 12, borderRadius: 4, background: m.color }} />{m.name}<strong style={{ marginLeft: 'auto' }}>{m.value}</strong></li>)}</ul>
+            <ul className="mix">{mix.map((m) => <li key={m.name} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}><span style={{ width: 12, height: 12, borderRadius: 4, background: m.color }} />{m.name}<strong style={{ marginLeft: 'auto' }}>{m.value}</strong></li>)}</ul>
           </div>
           <header style={{ marginTop: 26, marginBottom: 14 }}><h2>Latest conversations</h2><Link to="/emails">See all</Link></header>
           <ul className="talk">{emails.slice(0, 3).map((e) => <li key={e.id}><Avatar name={e.contact_name || '?'} /><div><strong>{e.contact_name || 'No contact'}</strong> <Pill kind={e.direction} /><p>{e.subject}</p></div></li>)}</ul>

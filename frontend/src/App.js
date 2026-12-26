@@ -39,8 +39,8 @@ export default function App() {
             <Logo />
             <nav aria-label="Main">
               {NAV.map(([to, icon, label]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : undefined)}><Icon name={icon} />{label}</NavLink>)}
-              <button type="button" onClick={() => signOut().catch(() => {})}><Icon name="out" />Sign out</button>
             </nav>
+            <button type="button" className="out" onClick={() => signOut().catch(() => {})}><Icon name="out" />Sign out</button>
           </div>
         </div>
         <main className="main">
